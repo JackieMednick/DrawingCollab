@@ -1,73 +1,66 @@
 const socket = io();
-const canvas = document.getElementById("board");
-const ctx = canvas.getContext("2d");
 
-let drawing = false;
-let lastX, lastY;
+const introView = document.getElementById("introView");
+const writeView = document.getElementById("writeView");
+const postPublishView = document.getElementById("postPublishView");
+const boardView = document.getElementById("boardView");
 
-//adding color picker functionality
-const colorPicker = document.getElementById("colorPicker");
-let currentColor = colorPicker.value;
+const startBtn = document.getElementById("startBtn");
+const continueBtn = document.getElementById("continueBtn");
 
-colorPicker.addEventListener("input", (e) => {
-  currentColor = e.target.value;
-  console.log("Selected color: " + currentColor);
+const fullNote = document.getElementById("fullNote");
+const noteText = document.getElementById("noteText");
+const publishBtn = document.getElementById("publishNote");
+const board = document.getElementById("board");
+
+let selectedColor = "green.png";
+
+
+startBtn.addEventListener("click", () => {
+  introView.classList.add("hidden");
+  writeView.classList.remove("hidden");
+  fullNote.style.backgroundImage = `url(images/${selectedColor})`;
 });
 
-canvas.addEventListener("mousedown", (e) => {
-  drawing = true;
-  [lastX, lastY] = [e.offsetX, e.offsetY];
+continueBtn.addEventListener("click", () => {
+  postPublishView.classList.add("hidden");
+  boardView.classList.remove("hidden");
 });
 
-canvas.addEventListener("mouseup", () => (drawing = false));
+publishBtn.addEventListener("click", () => {
+  if (!noteText.value.trim()) return;
 
-canvas.addEventListener("mousemove", (e) => {
-  if (!drawing) return;
-  const [x, y] = [e.offsetX, e.offsetY];
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawLine(lastX, lastY, x, y, true);
-  [lastX, lastY] = [x, y];
-  drawRectangle(x, y, currentColor, true);
+  const note = {
+    id: Date.now().toString(),
+    text: noteText.value,
+    color: selectedColor,
+    x: Math.random() * 400 + 50,
+    y: Math.random() * 200 + 50
+  };
+
+  socket.emit("add-note", note);
+  addNoteToBoard(note);
+
+  noteText.value = "";
+
+  writeView.classList.add("hidden");
+  postPublishView.classList.remove("hidden");
 });
 
-function drawLine(x1, y1, x2, y2, emit) {
-  ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x2, y2);
-  ctx.stroke();
 
-  //socket emits our draing data as a JSON object
-  if (emit) socket.emit("draw", { x1, y1, x2, y2 });
+function addNoteToBoard(note) {
+  const div = document.createElement("div");
+  div.className = "board-note";
+  div.style.left = note.x + "px";
+  div.style.top = note.y + "px";
+  div.style.backgroundImage = `url(images/${note.color})`;
+
+  const p = document.createElement("p");
+  p.textContent = note.text;
+
+  div.appendChild(p);
+  board.appendChild(div);
 }
 
 
-//function to draw our rectangle
-function drawRectangle(x1 , y1, color, emit) {
-    ctx.rect(x1, y1, 180, 80); // x, y, width, height
-    ctx.fillStyle = color;
-    ctx.fill();
-
-
-    if(emit) socket.emit("moveRectangle", {x1, y1, color});
-}
-
-
-//when socket receives "draw" event, it passes the JSON data to our drawLine function
-socket.on("draw", ({ x1, y1, x2, y2 }) => drawLine(x1, y1, x2, y2, false));
-
-socket.on("moveRectangle", ({x1, y1, color }) => {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawRectangle(x1, y1, color, false);
-});
-
-const clearButton = document.getElementById("clear");
-
-clearButton.addEventListener("click", () => {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  socket.emit("clear");
-});
-
-socket.on("clear", () => {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-});
-
+socket.on("add-note", addNoteToBoard);

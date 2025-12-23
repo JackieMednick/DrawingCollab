@@ -1,19 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Drawing board</title>
-    <link rel="stylesheet" href="./styles.css">
+  <meta charset="UTF-8" />
+  <title>Confession Board</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <canvas id="board" width="600" height="400"></canvas>
-     <div class="toolbar">
-        <input type="color" id="colorPicker" />
-        <button id="clear">🧹 Clear</button>
+
+  <div id="introView" class="view">
+    <h1>Confession Board</h1>
+    <p>
+      Here, you can anonymously share a confession with a stranger.
+      Once you publish your confession, it will appear in real time on the wall.
+    </p>
+    <button id="startBtn">Confess</button>
+  </div>
+
+  <div id="writeView" class="view hidden">
+    <div class="full-note">
+      <div class="note-image">
+        <textarea id="noteText" maxlength="150"
+          placeholder="Write your thought here..."></textarea>
+      </div>
     </div>
-    
-    <script src="/socket.io/socket.io.js"></script>
-    <script src="script.js"></script>
+    <button id="publishNote">Publish</button>
+    <div id="charCount">150 characters remaining</div>
+  </div>
+
+  <div id="postPublishView" class="view hidden">
+    <h2>Thanks for your confession</h2>
+    <button id="continueBtn">See the Board</button>
+  </div>
+
+  <div id="boardView" class="view hidden">
+    <div id="board"></div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
